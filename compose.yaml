@@ -1,0 +1,71 @@
+services:
+  upstream-services:
+    build:
+      context: ./upstream
+    container_name: openshell-upstream
+    stop_grace_period: 1s
+    networks:
+      - egress-net
+
+  openshell-gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: openshell-gateway
+    stop_grace_period: 1s
+    depends_on:
+      - upstream-services
+    environment:
+      OPENSHELL_POLICY_LOCK: /etc/openshell/policy.lock.yaml
+      OPENSHELL_AUDIT_LOG: /var/log/openshell/audit.jsonl
+      UPSTREAM_DOCKER_HOST: upstream-services
+    volumes:
+      - ./build/policy.lock.yaml:/etc/openshell/policy.lock.yaml:ro
+      - ./build/audit:/var/log/openshell:rw
+    ports:
+      - "127.0.0.1:18081:8081"
+    networks:
+      - sandbox-internal
+      - egress-net
+
+  pi-box:
+    build:
+      context: ./pi-box
+    container_name: openshell-pi-box
+    stop_grace_period: 1s
+    depends_on:
+      - openshell-gateway
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=64m
+      - /home/pi/.pi/agent:rw,nosuid,size=16m,uid=10001,gid=10001
+    environment:
+      HOME: /home/pi
+      OPENAI_API_KEY: openshell-placeholder-no-secret
+      HTTP_PROXY: http://openshell-gateway:3128
+      HTTPS_PROXY: http://openshell-gateway:3128
+      http_proxy: http://openshell-gateway:3128
+      https_proxy: http://openshell-gateway:3128
+      NO_PROXY: openshell-gateway,localhost,127.0.0.1
+      no_proxy: openshell-gateway,localhost,127.0.0.1
+      NODE_USE_ENV_PROXY: "1"
+      OPENSHELL_BRIDGE_MODE: ${OPENSHELL_BRIDGE_MODE:-bridge}
+    volumes:
+      - ./build/work:/sandbox/work:rw
+      - ./build/capabilities.json:/etc/openshell/capabilities.json:ro
+      - ./pi-box/pi-config/AGENTS.md:/home/pi/.pi/agent/AGENTS.md:ro
+      - ./pi-box/pi-config/models.json:/home/pi/.pi/agent/models.json:ro
+      - ./pi-box/pi-config/extensions:/home/pi/.pi/agent/extensions:ro
+    networks:
+      - sandbox-internal
+
+networks:
+  sandbox-internal:
+    driver: bridge
+    internal: true
+  egress-net:
+    driver: bridge

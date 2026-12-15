@@ -1,0 +1,26 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "openshell-gateway": {
+      "baseUrl": "http://openshell-gateway:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "openshell-placeholder-no-secret",
+      "models": [
+        {
+          "id": "claude-sonnet-mock",
+          "name": "OpenShell Gateway (Team A Mock)",
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "reasoning": false
+        },
+        {
+          "id": "nemotron-private-mock",
+          "name": "OpenShell Gateway (Team B Mock)",
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "reasoning": false
+        }
+      ]
+    }
+  }
+}

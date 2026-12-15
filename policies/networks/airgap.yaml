@@ -1,0 +1,7 @@
+version: 1
+profile_type: network
+network: airgap
+inference_mode: local
+inference_override_host: inference.local:9001
+mirror_hint: "Air-gapped tier: all external network egress is denied. Use inference.local and local pre-warmed caches only."
+allow_egress_hosts: []

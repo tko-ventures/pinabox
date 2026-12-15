@@ -1,0 +1,10 @@
+version: 1
+profile_type: network
+network: cloud
+inference_mode: remote
+inference_override_host: ""
+mirror_hint: "Public npmjs.org is blocked outside allowlisted registries; check allowed_egress."
+allow_egress_hosts:
+  - github.mock:9002
+  - registry.npmjs.mock:9003
+  - artifactory.corp.mock:9004

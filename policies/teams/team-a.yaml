@@ -1,0 +1,20 @@
+version: 1
+profile_type: team
+team: team-a
+description: Product Engineering (GitHub RW, public/cached npm, Cloud Anthropic-compatible inference)
+
+inference:
+  provider_name: team-a-anthropic
+  upstream_host: cloud-llm.mock:9001
+  model_id: claude-sonnet-mock
+
+allowed_egress:
+  - host: github.mock:9002
+    methods: [GET, POST, PUT]
+    binaries: [git, gh]
+  - host: registry.npmjs.mock:9003
+    methods: [GET]
+    binaries: [npm, node]
+  - host: artifactory.corp.mock:9004
+    methods: [GET]
+    binaries: [npm, node]

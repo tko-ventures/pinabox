@@ -1,0 +1,9 @@
+version: 1
+profile_type: network
+network: corp
+inference_mode: corp_gateway
+inference_override_host: corp-llm.mock:9001
+mirror_hint: "Direct public registries are blocked on Corp VPN. Route npm through http://artifactory.corp.mock:9004."
+allow_egress_hosts:
+  - github.mock:9002
+  - artifactory.corp.mock:9004

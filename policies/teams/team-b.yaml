@@ -1,0 +1,17 @@
+version: 1
+profile_type: team
+team: team-b
+description: Sensitive IP (GitHub Read-Only, vetted corp Artifactory only, private NIM inference)
+
+inference:
+  provider_name: team-b-nim
+  upstream_host: nim-llm.mock:9001
+  model_id: nemotron-private-mock
+
+allowed_egress:
+  - host: github.mock:9002
+    methods: [GET]
+    binaries: [git]
+  - host: artifactory.corp.mock:9004
+    methods: [GET]
+    binaries: [npm]

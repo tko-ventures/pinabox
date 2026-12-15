@@ -1,0 +1,37 @@
+version: 1
+profile_type: org_base
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /etc
+    - /home/pi/.pi
+    - /etc/openshell
+  read_write:
+    - /sandbox/work
+    - /tmp
+  forbidden_paths:
+    - /root/.ssh
+    - /home/pi/.ssh
+    - /home/pi/.aws
+
+process:
+  unprivileged: true
+  no_new_privileges: true
+
+egress_invariants:
+  default_action: deny
+  forbidden_binaries:
+    - curl
+    - wget
+
+exit_quarantine:
+  blocked_path_prefixes:
+    - .git/hooks/
+    - .github/workflows/
+    - .husky/
+  blocked_package_scripts:
+    - preinstall
+    - install
+    - postinstall
